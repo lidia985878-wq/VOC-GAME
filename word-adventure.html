@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>單字宇宙大冒險</title>
+<meta name="claude:search" content="Classroom English vocabulary adventure game for junior high students. Island map with five levels per lesson, balloon-popping bonus game, stars and a leaderboard. Similar to Duolingo-style word practice.">
+<style>
+:root{--bg:#fff6e0;--ink:#12355b;--card:#fff;--sun:#ffc933;--coral:#ff6b5e;--mint:#2fbf9b;--sea:#bfe9f5;--line:#12355b22}
+@media(prefers-color-scheme:dark){:root{--bg:#0e2238;--ink:#f3ecd8;--card:#173452;--sea:#1d4a6b;--line:#f3ecd822}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh}
+#app{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.25rem;margin:.3em 0}
+button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:none}button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.pri{background:var(--sun)}.card{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:14px;margin:10px 0}
+input{font:inherit;width:100%;padding:11px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);margin:5px 0}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.map{position:relative;background:var(--sea);border:2px solid var(--ink);border-radius:24px;padding:18px 10px;margin:10px 0}
+.node{display:flex;align-items:center;gap:12px;margin:12px 0}.node:nth-child(even){flex-direction:row-reverse;text-align:right}
+.node button{width:76px;height:76px;border-radius:50%;font-size:1.6rem;flex:none}
+.node.lock button{opacity:.45;filter:grayscale(1)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.opts button{min-height:64px;font-size:1.05rem}
+.big{font-size:2.1rem;font-weight:800;text-align:center;margin:12px 0;line-height:1.25}
+.bar{height:14px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--card)}.bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+.ok{background:var(--mint)!important;color:#05261d}.no{background:#ffb4ac!important;color:#4a0f08}
+.fb{min-height:3.2em;text-align:center;font-weight:700;margin-top:10px}
+.slots,.tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.slots span{width:38px;height:46px;border-bottom:4px solid var(--ink);text-align:center;font-size:1.6rem;font-weight:800}
+.tiles button{width:44px;height:48px;padding:0;font-size:1.4rem;font-weight:800}
+.stars{font-size:3rem;text-align:center}
+#arena{position:relative;height:380px;overflow:hidden;background:radial-gradient(circle at 18% 14%,#fff 0 22px,#fff0 23px),radial-gradient(circle at 26% 16%,#fff 0 30px,#fff0 31px),radial-gradient(circle at 78% 30%,#fff 0 24px,#fff0 25px),radial-gradient(circle at 86% 32%,#fff 0 17px,#fff0 18px),linear-gradient(#ffd3ea,#dccbff 58%,#c2f0ff);border:3px solid #5b3a6b;border-radius:28px 22px 30px 20px;box-shadow:4px 5px 0 #5b3a6b}
+.bal{position:absolute;bottom:-110px;width:clamp(62px,16%,86px);aspect-ratio:.82;border-radius:52% 48% 50% 50%/58% 56% 44% 42%;border:3px solid #5b3a6b;display:flex;align-items:center;justify-content:center;font-family:"Chalkboard SE","Comic Sans MS","Marker Felt",cursive;font-weight:700;font-size:.82rem;line-height:1.1;color:#4a2c5a;padding:2px;box-shadow:none;word-break:break-word;animation:up 6s linear forwards,sway 1.6s ease-in-out infinite alternate}
+.bal::before{content:"";position:absolute;left:16%;top:12%;width:14%;height:26%;background:#ffffffb0;border-radius:50%;rotate:25deg}
+.bal::after{content:"";position:absolute;left:50%;top:100%;height:46px;border-left:2px dashed #5b3a6b}
+@keyframes up{to{bottom:410px}}@keyframes sway{from{rotate:-5deg}to{rotate:5deg}}
+.fx{position:absolute;font-size:2rem;pointer-events:none;animation:fx .6s forwards}@keyframes fx{to{transform:translateY(-44px) scale(1.7);opacity:0}}
+#sea{position:relative;height:340px;overflow:hidden;background:repeating-linear-gradient(#bfeaff 0 38px,#d6f3ff 38px 76px);border:3px solid #2f6f8f;border-radius:24px 30px 20px 28px;box-shadow:4px 5px 0 #2f6f8f}
+.fish{position:absolute;left:-160px;padding:10px 16px;border:3px solid #2f6f8f;border-radius:60% 40% 55% 45%/50%;font-family:"Chalkboard SE","Comic Sans MS",cursive;font-weight:700;color:#173a4d;box-shadow:none;animation:swim 6s linear forwards}
+@keyframes swim{to{left:105%}}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.mem button{min-height:78px;padding:4px;font-size:.9rem;word-break:break-word}
+#road{position:relative;height:340px;overflow:hidden;background:#a79bd1;border:3px solid #5b3a6b;border-radius:22px 28px 20px 26px;box-shadow:4px 5px 0 #5b3a6b}
+#road::before,#road::after{content:"";position:absolute;top:0;bottom:0;left:33.3%;width:5px;background:repeating-linear-gradient(0deg,#fff 0 24px,#fff0 24px 48px);background-size:5px 48px;animation:rd .5s linear infinite}
+#road::after{left:66.6%}@keyframes rd{to{background-position:0 48px}}
+.sg{position:absolute;top:10px;width:30%;min-height:78px;padding:6px;font-size:1rem;font-weight:800;border:3px solid #5b3a6b;border-radius:14px;color:#4a2c5a;box-shadow:0 5px 0 #5b3a6b;word-break:break-word;z-index:2;font-family:"Chalkboard SE","Comic Sans MS",cursive}
+.car{position:absolute;bottom:10px;font-size:3.2rem;transform:translateX(-50%);transition:left .4s,bottom .7s;z-index:3}.car.go{bottom:200px}
+@media(prefers-reduced-motion:reduce){#road::before,#road::after{animation:none}}
+.ctl{touch-action:none;user-select:none;-webkit-user-select:none;min-height:56px}
+.tag{font-size:.8rem;opacity:.75}.rank td{padding:5px 8px}.rank{width:100%;border-collapse:collapse}.rank tr.me{background:var(--sun);color:#12355b;font-weight:900}.rank tr.me td{font-size:1.4rem;padding:16px 8px;border-top:3px solid #12355b;border-bottom:3px solid #12355b}
+@media(prefers-reduced-motion:reduce){.bal{animation:up 12s linear forwards}*{transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+/* ===== 設定:部署後把 Apps Script 網址貼在這裡 (沒填則只存在本機) ===== */
+const SHEET_URL="";
+/* ===== 題庫:[英文,中文,例句(目標字用[ ]框起來)] — 新課只要在這裡加資料 ===== */
+const mk=a=>({en:a[0],zh:a[1],s:a[2]||"",ans:((a[2]||"").match(/\[(.+?)\]/)||[0,a[0]])[1],cat:a[3]});
+const LESSONS={
+L1:{name:"Lesson 1 字母怪獸村",icon:"👨‍👩‍👧",w:[
+["family","家人;家庭","I'm from a big [family]."],["husband","丈夫","George and May are [husband] and wife."],["wife","妻子","Jim is a teacher. His [wife] is a teacher, too."],["uncle","叔叔;舅舅","My [uncle] is a farmer. He's cool."],["aunt","嬸嬸;姑姑","She's my [aunt]."],["cousin","堂(表)兄弟姐妹","Bill is my [cousin]. His father is my uncle."],["son","兒子","This is Allen's [son]. His name is Steve."],["daughter","女兒","Sue's [daughter] is two years old."],["parent","雙親之一","I'm Mr. and Mrs. Johnson's daughter. They are my [parents]."],["child","孩子","Jimmy and Emma are Mr. Wilson's [children]."],["young","年輕的","Is that [young] woman your sister?"],["man","男人","The old [man] is my grandpa."],["handsome","英俊的","Jim is a tall and [handsome] man."],["our","我們的","Is that [our] car?"],["PE","體育","Alice is a [PE] teacher."],["really","真地","[Really]? Me, too."],["classroom","教室","Our teacher is in the [classroom] now."],["same","一樣的","My dog and your cat are in the [same] color."],["class","班級;課程","Wendy and Fiona are not in the same [class] this year."],["again","再一次","Hey, Jane. We are in the same class [again]!"],["Nice to meet you.","很高興認識你","[Nice to meet you], Eric. I'm Jay."],["too","也;太","My brother is a cook, [too]."],["news","消息;新聞","Good [news]. Our English teacher is Mrs. Lin."],["problem","問題","No [problem]."],["strict","嚴格的","Mr. Wang is a [strict] math teacher."],["junior high school","國民中學","Martin is fifteen years old. He's a [junior high school] student."],["warm","溫暖的","I'm from a [warm] family."],["farmer","農夫","My dad is a [farmer]."],["cook","廚師;煮","His grandpa is a great [cook]."],["nurse","護理師;護士","The [nurse] is nice and warm."],["beautiful","漂亮的","Ken: The girl is [beautiful]."],["woman","女人","Who's that thin [woman]?"],["doctor","醫生","Dr. Chen is our family [doctor]."],["senior high school","高級中學","She's a [senior high school] student."],["pet","寵物","Lisa's [pet] cat is fat."],["cute","可愛的","The pig is small and [cute]."],["nice","好的;好心的","Kevin is [nice] to his family and friends."]
+].map(mk)},
+L2:{name:"Lesson 2 動物嘉年華",icon:"🐯",w:[
+["monkey","猴子","I'm a [monkey]."],["fox","狐狸","[Foxes] are smart animals."],["sheep","綿羊","No, they're [sheep]."],["tiger","老虎","They're not big cats. They're [tigers]."],["zebra","斑馬","[Zebras] are black and white."],["lion","獅子","The book is about a [lion] family."],["mouse","老鼠","It's my pet [mouse]."],["bear","熊","The teddy [bears] are from my parents."],["movie theater","電影院","The new [movie theater] is big and beautiful."],["Chinese","中國的;中文","[Chinese] tea is a nice drink for Mr. Thompson."],["animal","動物","The movie is about [animal] friends."],["sign","符號;屬相","“+” and “–” are math [signs]."],["rat","大老鼠","[Rats] are big, but mice are small."],["ox","公牛","My birth year is 2009. I'm an [ox]."],["rabbit","兔子","The [rabbit]'s ears are long."],["dragon","龍","[Dragons] are great animals to the Chinese."],["snake","蛇","Oh, no. They're [snakes]."],["horse","馬","No, they're [horses]."],["goat","山羊","A [goat]'s milk is good for children."],["rooster","公雞","My dad's animal sign is the [rooster]."],["smart","聰明的","Foxes are [smart]."],["energetic","充滿活力的","She's [energetic]."],["true","真的","Is that [true]?"],["no wonder","難怪","[No wonder] your math is good."],["people","人們","Who are those young [people]?"],["What about...?","……怎麼樣?","[What about] Ted?"],["people person","人緣好的人","She's a [people person]."],["picture","照片;圖畫","They're my grandma's old [pictures]."],["elephant","大象","[Elephants]' ears are big."],["or","或者","Is your mother a doctor [or] a nurse?"],["size","尺寸","What's your shoe [size]?"],["different","不同的","Eric and his brother are in [different] schools."],["very","很;非常","It's [very] cold today."],["their","牠們的;他們的","[Their] math teacher is my father."],["meter","公尺","I am 1.6 [meters] tall."],["but","但是","The size is OK, [but] the color isn't good."],["only","僅僅;只","Alan's daughter is [only] one year old."],["lifespan","壽命","A dog's [lifespan] is about 15 years."]].map(mk)},
+L3:{name:"Lesson 3 夢幻小屋",icon:"🏠",w:[
+["living room","客廳","The [living room] is big, but the bedroom is small."],["bedroom","臥室","He's in his [bedroom]."],["bathroom","浴室","The [bathroom] is next to the dining room."],["dining room","飯廳","He is in the [dining room]."],["behind","在……後面","Your dog is [behind] the door."],["in front of","在……前面","The old man is [in front of] the house."],["between","在……中間","My bedroom is [between] the bathroom and the kitchen."],["next to","在……旁邊","Your watch is [next to] my cup."],["near","在……附近","George's house is [near] a movie theater."],["please","請","Don't open the door, [please]."],["house","房子","Our [house] is near a junior high school."],["quiet","安靜的","Please be [quiet] in the classroom."],["style","風格;款式","The new [style] of your house is cool."],["idea","想法;點子","Good [idea]!"],["let's...","我們一起……吧","[Let's] wait for Angela in the park."],["get","獲得","Let's [get] some ideas from our parents."],["some","一些","[Some] students are in front of the school."],["tool","工具","Open the door with this [tool]."],["smartphone","智慧型手機","Is this your [smartphone]?"],["step","步驟;一步","[Step] one, open the box."],["upload","上傳","Please [upload] the photos here."],["photo","相片","These are my grandma's old [photos]."],["choose","選擇","Come here and [choose] your drink, Wendy."],["type","種類","What [type] of juice is this?"],["theme","主題","The book's [theme] is animals."],["wait","等待","Please [wait] for me in the classroom."],["expensive","昂貴的","That cool car is very [expensive]."],["with","對……來說;和","Is this room OK [with] you?"],["question","問題","That's a good [question]."],["I see.","我了解了","Oh, [I see]."],["soft","柔軟的","The bed is big and [soft]."],["hard","硬的","My grandpa's bed is [hard]."],["in fact","事實上","[In fact], she's his grandmother."],["around","圍繞;到處","Mr. Green's students are from [around] the world."],["world","世界","The book is about animals around the [world]."],["kitchen","廚房","Your [kitchen] is big and beautiful."],["beside","在……旁邊","The movie theater is [beside] the park."],["ice","冰","The girl's bed is a big [ice] bed."],["inside","在……裡面","What's [inside] the box?"],["blanket","毛毯","Where is my [blanket]?"]].map(mk)},
+L4:{name:"Lesson 4 街頭小心大冒險",icon:"🚦",w:[
+["listen","聽","[Listen]! In my eyes, you are beautiful."],["voice","聲音;歌喉","Taylor Swift's [voice] is beautiful."],["stand up","站起來","Please [stand up], students."],["sit down","坐下","Don't [sit down]. A mouse is on the chair."],["take a photo","拍照","Can you [take a photo] for me?"],["make","製造","You can [make] a card with these tools."],["any","任何(的)","I can't upload [any] photos."],["noise","噪音","Listen! The [noise] is from the kitchen."],["can't","不能;不會","I [can't] dance, but my sister can."],["talk","講話","Don't [talk] on your cellphone now."],["noisy","吵鬧的","Let's not sit here. The students are [noisy]."],["late","晚的;遲到的","It's [late]. Let's go home."],["early","早的","Hey, you're [early]! It's only four now."],["sidewalk","人行道","Don't play on the [sidewalk]."],["song","歌曲","The [song] is great. I can listen to it again and again."],["check out","查看","Come and [check out] my new house."],["cross","跨越","[Cross] the road, and you can see the new theater."],["road","道路","This is the [road] to Lena's house."],["watch out","小心;注意","[Watch out]. A snake is beside your car."],["real","真的","It's not Becky's [real] voice. Her voice is soft."],["all the time","一直","Sam is noisy [all the time]."],["Guess what?","你猜怎麼著?","[Guess what]? We can go to the USA."],["traffic lights","紅綠燈","You can wait for me at the [traffic lights]."],["ground","地面","What is it on the [ground]?"],["design","設計","We can see some smart [designs] in this house."],["user","使用者","Be a good road [user]."],["download","下載","How can I [download] the game?"],["warn","警告","This app can [warn] users about the oncoming cars."],["oncoming","迎面而來的","Watch out for the [oncoming] cars!"],["crosswalk","斑馬線","Don't look down at your phone at [crosswalks]."],["also","而且;也","Fred is good at math. He is [also] good at PE."],["the USA","美國","The new student, Rebecca, is from [the USA]."],["special","特別的","The picture book is [special]."],["lane","小路;小巷","The [lane] is beautiful and quiet."],["way","方式;路","This is not the right [way] to download the app."],["other","其他的","Maybe you can get [other] ideas from the movie."]].map(mk)},
+L5:{name:"Lesson 5 一週派對日",icon:"📅",w:[
+["week","星期","The meeting with Mr. Green is next [week]."],["Monday","星期一","See you next [Monday]."],["Tuesday","星期二","My birthday is on [Tuesday]."],["Wednesday","星期三","Let's go to the movies on [Wednesday]."],["basketball","籃球","My sisters are playing [basketball] in the park."],["Thursday","星期四","The basketball game is on [Thursday] night."],["Friday","星期五","Their PE classes are on Tuesdays and [Fridays]."],["Saturday","星期六","Let's watch movies at home on [Saturday] night."],["birthday","生日","Happy [birthday]! This smartphone is for you."],["party","派對","Welcome to my birthday [party], Jack."],["Sunday","星期日","Mother's Day is this [Sunday]."],["day","日","What [day] is today?"],["weekend","週末","Let's go to the zoo next [weekend]."],["noon","中午","It's [noon]. Time for lunch."],["wake up","醒來","[Wake up]. You're late for school."],["look for","尋找","What is Jessica [looking for]?"],["Hurry up.","快一點。","[Hurry up]. Everyone is waiting for you."],["by the way","順帶一提","Your hat is so cool. Oh, [by the way], my name is Ivy."],["join","參加;加入","Can I [join] the group chat at school tonight?"],["group","團體","I'm in a [group] chat with my classmates."],["chat","談話","The group [chat] is at 7:30 p.m. in the classroom."],["tonight","今晚","Let's have dinner with Kevin [tonight]."],["meeting","會議","The [meeting] is at two o'clock. Don't be late."],["p.m.","下午;晚上","It's 7 [p.m.]"],["life","生活","Ella is talking about her school [life] in the USA."],["prepare","準備","He's [preparing] for the meeting on Thursday."],["o'clock","……點鐘","It's at 8 [o'clock]."],["everyone","每個人;各位","[Everyone] is waiting for you."],["a.m.","上午;凌晨","It's 6 [a.m.]. Grandma is dancing in the park."],["city","城市","My parents are in New York [City] now."],["say","說","Let's [say] thank you to our teachers."],["sun","太陽","It's so hot. Don't sit in the [sun]."],["rise","上升","Wake up, Ruby! [Rise] and shine!"],["shine","照耀;發光","Look! The sun is [shining]."],["dinner","晚餐","It's 5:30 p.m. Dad is preparing [dinner] for us."]].map(mk)},
+L6:{name:"Lesson 6 校園探險",icon:"🏫",w:[
+["gate","大門","There is a red car in front of the school [gate]."],["sports field","運動場;操場","There aren't any students on the [sports field]."],["basketball court","籃球場","There are two [basketball courts] in our school."],["restroom","廁所","There are two [restrooms] in the gym."],["library","圖書館","No, they are reading in the [library]."],["playground","遊樂場","My children are playing in the [playground]."],["swing","秋千","The [swing] is too big for a three-year-old boy."],["slide","滑梯","There's a big [slide] in the playground."],["garden","花園","There's a [garden] behind Brian's house."],["seesaw","蹺蹺板","Who are the girls on the [seesaw]?"],["basket","籃子","What is there in the [basket]?"],["rest","休息","Go home and have some [rest]."],["show... around","帶……參觀","Mr. Green is [showing] the new student around the school."],["building","建築物","There are a lot of tall [buildings] in the city."],["gym","體育館","Jeff and his classmates are playing basketball in the [gym]."],["work out","鍛鍊身體","We can [work out] in the gym after school."],["after school","放學後","Let's go to the movies [after school]."],["large","大的;大量的","Our school library is [large] and beautiful."],["classmate","同班同學","Joe is my [classmate]. We are in Class 705."],["put","放置","You can [put] your shoes outside the door."],["shelf","架子","Can you get the red book on the [shelf] for me?"],["outside","在……外面","I'm waiting for you [outside] the library."],["worry","擔心","I'm fine. Don't [worry] about me."],["wear","穿;戴","We can't [wear] T-shirts to school."],["still","仍然","It's late, but Jimmy is [still] watching TV."],["find","找到;發現","I can't [find] it."],["feet","腳","My [feet] are cold. Can I close the door?"],["hungry","飢餓的","I'm [hungry], Dad."],["sandwich","三明治","Can I have [sandwiches] for lunch?"],["find one's feet","適應新環境","He is still [finding his feet]."],["meaning","意思;意義","What is the [meaning] of the sign?"],["think","想起;思考;認為","What are you [thinking]?"],["a lot of","許多的","There are [a lot of] students on the bus."],["thing","事;物","My father can do a lot of [things]."],["however","然而","It's time for dinner. [However], I'm not hungry."],["friendly","友善的","Mr. Jones is [friendly] to everyone."]].map(mk)},
+MM1:{name:"單字變形工廠:-ake 字尾家族",icon:"🕸️",mm:1,w:[
+["make","製作","","動作"],["take","拿;花費","","動作"],["wake","醒來","","動作"],["bake","烘焙","","動作"],["cake","蛋糕","","飲食"],["shake","奶昔;搖晃","","飲食"],["lake","湖泊","","自然"],["snake","蛇","","自然"],["quake","震動;地震","","自然"],["fake","假的","","特徵"],["stake","木樁;賭注","","特徵"],["flake","薄片;碎片","","特徵"],["mistake","錯誤","","抽象"],["sake","緣故;利益","","抽象"]].map(mk)}
+};
+const LV=[["🔊","英翻中","看字聽音,選中文"],["🀄","中翻英","看中文,選英文"],["🔤","聽音拼字","聽發音,排出字母"],["✏️","句子填空","中文提示加英文句子"],["🧠","英文挑戰","只看英文句子"],["🕸️","字尾蜘蛛網","把單字放進對的分支"]];
+const GR={};[["P","family husband wife uncle aunt cousin son daughter parent child man woman farmer cook nurse doctor"],["A","monkey fox sheep tiger zebra lion mouse bear rat ox rabbit dragon snake horse goat rooster elephant animal pet"],["R","living room|bedroom|bathroom|dining room|kitchen|house|classroom|junior high school|senior high school|movie theater|class"],["V","behind|in front of|between|next to|near|beside|inside|around|with"],["J","young|handsome|same|strict|warm|beautiful|cute|nice|smart|energetic|true|different|quiet|expensive|soft|hard"],["T","tool|smartphone|photo|picture|step|type|theme|question|idea|style|meter|size|ice|blanket|world|sign|problem|news|lifespan|PE"],["F","our|their|some|or|but|only|very|too|again|really|please|get|choose|wait|upload|people|Chinese|let's...|I see.|What about...?|no wonder|people person|in fact|Nice to meet you."]].forEach(([g,l])=>(l.includes("|")?l.split("|"):l.split(" ")).forEach(w=>GR[w]=g));
+const ad=(g,l)=>l.split("|").forEach(w=>GR[w]=g);
+ad("R","gate|sports field|basketball court|restroom|library|playground|swing|slide|garden|seesaw|basket|gym|building|shelf|city|the USA");
+ad("T","noise|song|road|ground|design|way|lane|user|crosswalk|sidewalk|party|meeting|life|group|chat|sun|dinner|meaning|thing|sandwich|voice|feet|basketball|traffic lights|birthday");
+ad("D","week|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|weekend|day|noon|tonight|o'clock|a.m.|p.m.|after school|all the time");
+ad("K","listen|talk|cross|download|warn|make|check out|watch out|stand up|sit down|take a photo|join|prepare|say|rise|shine|put|wear|find|worry|rest|think|wake up|look for|work out|show... around|find one's feet");
+ad("J","noisy|late|early|real|special|other|oncoming|large|hungry|friendly|still|any|also|however|outside");
+const grp=w=>GR[w]||"x"+w;
+const $=s=>document.querySelector(s),app=$("#app");
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+let S=JSON.parse(localStorage.getItem("wg")||"null")||{p:null,pts:0,bonus:0,prog:{},wrong:{},board:[]};
+const save=()=>{try{localStorage.setItem("wg",JSON.stringify(S))}catch(e){}};
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\[|\]/g,""));u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function beep(ok){try{const c=new(window.AudioContext||webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:260;g.gain.value=.08;o.start();o.stop(c.currentTime+.12)}catch(e){}}
+function send(d){if(!SHEET_URL)return;const q=JSON.parse(localStorage.getItem("wgq")||"[]");q.push({...d,t:new Date().toISOString(),cls:S.p.cls,seat:S.p.seat,nick:S.p.nick});localStorage.setItem("wgq",JSON.stringify(q));flush()}
+function flush(){const q=JSON.parse(localStorage.getItem("wgq")||"[]");if(!q.length)return;fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(q)}).then(()=>localStorage.setItem("wgq","[]")).catch(()=>{})}
+window.addEventListener("online",flush);
+
+/* ===== 登入 ===== */
+function login(){app.innerHTML=`<h1>🚀 單字宇宙大冒險</h1><p>不用 Google 帳號,填完就能玩!</p><div class="card">
+<input id="c" placeholder="班級代碼(例:705)" value="${S.p?S.p.cls:""}"><input id="s" placeholder="座號" inputmode="numeric" value="${S.p?S.p.seat:""}"><input id="n" placeholder="暱稱(不要用真名)" value="${S.p?S.p.nick:""}"><input id="k" placeholder="4 位數密碼" inputmode="numeric" maxlength="4" type="password">
+<button class="pri" id="go" style="width:100%;margin-top:8px">出發!</button><p id="e" class="tag"></p></div>`;
+$("#go").onclick=()=>{const p={cls:$("#c").value.trim(),seat:$("#s").value.trim(),nick:$("#n").value.trim(),pin:$("#k").value.trim()};if(!p.cls||!p.seat||!p.nick||!/^\d{4}$/.test(p.pin)){$("#e").textContent="請把四格都填好,密碼是 4 位數字。";return}
+if(S.p&&(S.p.cls!=p.cls||S.p.seat!=p.seat)){S={p:null,pts:0,bonus:0,prog:{},wrong:{},board:S.board}}
+if(S.p&&S.p.pin!==p.pin){$("#e").textContent="密碼不對喔!";return}S.p=p;save();say("Let's go");home()}}
+
+/* ===== 地圖 ===== */
+let cur="L1";
+function home(){const L=cur,D=LESSONS[L],pr=S.prog[L]||{};let nodes="";
+if(D.mm){const st=pr[6]||0;nodes=`<div class="node"><button onclick="intro('${L}')" aria-label="字尾蜘蛛網">🕸️</button><div><b>字尾蜘蛛網</b><div class="tag">先認識 -ake 家族,再把單字放進對的分支</div><div>${"⭐".repeat(st)}${"☆".repeat(3-st)}</div></div></div>`}
+else{LV.slice(0,5).forEach((l,i)=>{const open=i==0||pr[i];const st=pr[i+1]||0;nodes+=`<div class="node ${open?"":"lock"}"><button ${open?"":"disabled"} onclick="play('${L}',${i+1})" aria-label="${l[1]}">${open?l[0]:"🔒"}</button><div><b>第${i+1}關 ${l[1]}</b><div class="tag">${l[2]}</div><div>${"⭐".repeat(st)}${"☆".repeat(3-st)}</div></div></div>`});
+}
+const GM=GAMES[L],gd=D.mm?pr[6]:pr[5];nodes+=`<div class="node ${gd?"":"lock"}"><button ${gd?"":"disabled"} onclick="${GM[2]}()" aria-label="${GM[1]}">${gd?GM[0]:"🔒"}</button><div><b>${GM[1]}</b><div class="tag">${gd?GM[3]:"通關後解鎖"}</div></div></div>`
+const wc=Object.keys(S.wrong).length;
+const tabs=Object.keys(LESSONS).map(k=>`<button class="${k==L?"pri":""}" style="padding:8px 10px" onclick="cur='${k}';home()">${LESSONS[k].icon} ${k=="MM1"?"變形工廠":k}</button>`).join("");
+app.innerHTML=`<div class="top"><span>${S.p.nick}(${S.p.seat}號)</span><span>⭐ ${S.pts} + 🎈 ${S.bonus}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${tabs}</div><h2>${D.icon} ${D.name}</h2><div class="map">${nodes}</div>
+<button class="pri" style="width:100%" onclick="raceMenu()">🏎️ 單字賽車(開車選路牌)</button><div class="card"><button style="width:100%" onclick="play('L1',0)" ${wc?"":"disabled"}>🧟 錯題殭屍谷(${wc} 隻殭屍,跨課複習)</button><div class="tag" style="margin-top:6px">殭屍要答對 2 次才會消滅。各島嶼都已開放,可自由挑戰。</div></div>
+<div style="display:flex;gap:8px"><button style="flex:1" onclick="board()">🏆 排行榜</button><button onclick="login()">換人</button></div>`}
+
+const CAT={動作:["🏃","動作與日常","做、拿、醒、烤"],飲食:["🍰","飲食","蛋糕、奶昔"],自然:["🌿","自然","湖、蛇、地震"],特徵:["🔍","特徵與狀態","假的、木樁、薄片"],抽象:["💭","抽象概念","錯誤、緣故"]};
+const hl=w=>w.replace(/ake$/,'<b style="color:var(--coral)">ake</b>');
+function intro(L){const W=LESSONS[L].w;
+app.innerHTML=`<div class="top"><button onclick="home()" aria-label="返回">←</button><span>🕸️ 字尾蜘蛛網</span><span></span></div>
+<div class="card" style="margin-top:12px"><div class="big" style="margin:4px 0;color:var(--coral)">-ake</div><p style="text-align:center;margin:0"><b>發音都是「ㄟㄎ」/ek/</b></p><p>這 14 個字都以 <b>-ake</b> 結尾。記住這個字尾,換掉前面的字母就變成新單字,例如 m+ake = make、l+ake = lake。</p><p class="tag">下面五個分支只是幫你編故事的「記憶分組」,不是文法規則。把同一支的字放在一起想,比較好記。點單字可以聽發音。</p></div>
+${Object.keys(CAT).map(k=>`<div class="card"><b>${CAT[k][0]} ${CAT[k][1]}</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${W.filter(x=>x.cat==k).map(x=>`<button style="padding:8px 10px" onclick="say('${x.en}')">${hl(x.en)}<div class="tag">${x.zh}</div></button>`).join("")}</div></div>`).join("")}
+<button class="pri" style="width:100%" onclick="play('${L}',6)">我記好了,開始挑戰!</button>`}
+
+/* ===== 關卡引擎 ===== */
+let G;
+function play(L,lv){const all=lv==0?Object.values(LESSONS).flatMap(d=>d.mm?[]:d.w):LESSONS[L].w;let pool;
+if(lv==0){pool=all.filter(w=>S.wrong[w.en]);lv=1+Math.floor(Math.random()*2)}else pool=all;
+if(lv==3)pool=pool.filter(w=>/^[A-Za-z]{3,}$/.test(w.en));
+const pick=sh(pool).slice(0,10);
+G={L,lv,pool:all,q:pick.map(w=>({w,need:1,miss:false})),total:pick.length,first:0,done:0,combo:0,pts:0,lock:false,zombie:!!(arguments[1]===0)};
+G.zombie=S._z=false;ask()}
+function ask(){if(!G.q.length)return end();const it=G.q[0],w=it.w,lv=G.lv;G.lock=false;
+const pct=Math.round(G.done/G.total*100);
+let body="",opts=[];const other=k=>sh(G.pool.filter(x=>x.en!=w.en&&x.ans!=w.ans&&(lv<4||grp(x.en)!=grp(w.en)))).slice(0,3).map(k);
+if(lv==6){body=`<div class="big">${hl(w.en)}</div><div class="tag" style="text-align:center">${w.zh}。這個字屬於哪一支?</div>`;opts=Object.keys(CAT).map(c=>[`${CAT[c][0]} ${CAT[c][1]}<div class="tag">${CAT[c][2]}</div>`,+(c==w.cat)])}
+if(lv==1){body=`<div class="big">${w.en}</div><div style="text-align:center"><button onclick="say('${w.en.replace(/'/g,"\\'")}')">🔊 再聽一次</button></div>`;opts=sh([[w.zh,1],...other(x=>[x.zh,0])]);setTimeout(()=>say(w.en),250)}
+if(lv==2){body=`<div class="big">${w.zh}</div>`;opts=sh([[w.en,1],...other(x=>[x.en,0])])}
+if(lv==4||lv==5){const sen=w.s.replace(/\[.+?\]/,"_____");body=`<div class="big" style="font-size:1.4rem">${sen}</div>${lv==4?`<div class="tag" style="text-align:center">提示:${w.zh}</div>`:""}`;opts=sh([[w.ans,1],...other(x=>[x.ans,0])])}
+if(lv==3){G.ans=w.en.toLowerCase();G.fill=[];G.tl=sh(G.ans.split("").map((c,i)=>({c,i,u:0})));setTimeout(()=>say(w.en),250);return paint(pct,"")+tiles()}
+paint(pct,body+`<div class="opts">${opts.map((o,i)=>`<button data-i="${i}" onclick="pickOpt(this,${o[1]})">${o[0]}</button>`).join("")}</div><div class="fb" id="fb"></div>`)}
+function paint(pct,body){app.innerHTML=`<div class="top"><button onclick="home()" aria-label="離開">←</button><span>${G.lv==6?"":"第"+G.lv+"關 "}${LV[G.lv-1][1]}</span><span>🔥${G.combo}</span></div><div class="bar" style="margin:10px 0"><i style="width:${pct}%"></i></div><div class="card" id="q">${body}</div>`}
+function tiles(){const w=G.q[0].w;$("#q").innerHTML=`<div style="text-align:center"><button onclick="say('${w.en}')">🔊 再聽一次</button></div><div class="slots">${G.ans.split("").map((c,i)=>`<span>${G.fill[i]?G.fill[i].c:""}</span>`).join("")}</div><div class="tiles">${G.tl.map((t,i)=>`<button ${t.u?"disabled style='opacity:.3'":""} onclick="tile(${i})">${t.c}</button>`).join("")}</div><div style="text-align:center"><button onclick="undo()">⌫ 退回</button></div><div class="fb" id="fb"></div>`}
+function tile(i){if(G.lock)return;const t=G.tl[i];if(t.u)return;t.u=1;G.fill.push(t);tiles();if(G.fill.length==G.ans.length)judge(G.fill.map(t=>t.c).join("")==G.ans)}
+function undo(){if(G.lock||!G.fill.length)return;G.fill.pop().u=0;tiles()}
+document.addEventListener("keydown",e=>{if(G&&G.lv==3&&!G.lock&&$("#q")){if(e.key=="Backspace")return undo();const i=G.tl.findIndex(t=>!t.u&&t.c==e.key.toLowerCase());if(i>=0)tile(i)}});
+function pickOpt(b,ok){if(G.lock)return;G.lock=true;b.classList.add(ok?"ok":"no");if(!ok)document.querySelectorAll(".opts button").forEach(x=>{if(x.onclick.toString().includes(",1)"))x.classList.add("ok")});judge(!!ok)}
+function judge(ok){G.lock=true;const it=G.q.shift(),w=it.w;beep(ok);
+if(ok){if(!it.miss){G.first++;G.combo++;let p=10+(G.combo>=5?5:0);G.pts+=p}else G.combo=0;it.need--;
+ if(S.wrong[w.en]){S.wrong[w.en]--;if(S.wrong[w.en]<=0)delete S.wrong[w.en]}}
+else{it.miss=true;it.need=2;G.combo=0;S.wrong[w.en]=2}
+if(it.need>0)G.q.splice(Math.min(3,G.q.length),0,it);else G.done++;
+const fb=$("#fb");fb.innerHTML=ok?(it.miss?"答對了!再練一次就消滅它 🧟":"太棒了!"+(G.combo>=5?" 🔥連擊加成 +5":"")):`差一點!正確答案:<br><span style="font-size:1.2rem">${G.lv==6?CAT[w.cat][1]:G.lv>=4?w.ans:w.en}</span>`;
+if(G.lv==6)fb.innerHTML+=`<br><span class="tag">${CAT[w.cat][0]} ${CAT[w.cat][1]}家族:${LESSONS.MM1.w.filter(x=>x.cat==w.cat).map(x=>x.en).join("、")}</span>`;say(w.en);
+setTimeout(ask,ok?900:1900)}
+function end(){const acc=G.first/G.total,st=acc>=.9?3:acc>=.6?2:1,lucky=Math.random()<.25;let p=G.pts*(lucky?2:1);S.pts+=p;
+const pr=S.prog[G.L]=S.prog[G.L]||{};pr[G.lv]=Math.max(pr[G.lv]||0,st);save();
+send({type:"level",lesson:G.L,level:G.lv,stars:st,first:G.first,total:G.total,pts:p,wrong:Object.keys(S.wrong).join("|")});
+app.innerHTML=`<div class="stars">${"⭐".repeat(st)}</div><h2 style="text-align:center">過關!</h2><div class="card" style="text-align:center">首次答對 ${G.first}/${G.total}<br>獲得 <b>${p}</b> 分${lucky?"<br>🌟 幸運星星!分數翻倍!":""}<br>${G.total} 個字全部學會</div><button class="pri" style="width:100%" onclick="home()">回地圖</button>`;say("Great job")}
+
+/* ===== 小遊戲:氣球爆爆樂 ===== */
+function balloons(){const W=LESSONS[cur].w.filter(w=>w.en.length<12);let t=30,sc=0,tgt;
+app.innerHTML=`<div class="top"><span id="t">⏱ 30</span><span id="sc">🎈 0</span></div><div class="big" id="tg" style="font-size:1.6rem;background:#fff3a8;color:#4a2c5a;border:3px solid #5b3a6b;border-radius:20px 14px 22px 12px;padding:8px;font-family:'Chalkboard SE','Comic Sans MS',cursive"></div><div id="arena"></div><p class="tag" style="text-align:center">射中符合中文的英文氣球!⭐星星氣球分數 ×2</p>`;
+const ar=$("#arena");let busy=0;
+function round(){ar.innerHTML="";const set=sh(W).slice(0,5);tgt=set[0];$("#tg").textContent=tgt.zh;say(tgt.en);const star=Math.random()<.25;
+sh(set).forEach((w,i)=>{const b=document.createElement("button");b.className="bal";b.style.left=(i*18+2)+"%";b.style.background=["#ff8fb8","#ffe27a","#8fe3c1","#8cc8ff","#c3a6ff"][i];b.style.animationDelay=(i*.3)+"s";b.textContent=w.en;b.setAttribute("aria-label",w.en);
+ b.onclick=e=>{const r=ar.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{beep(0);sc=Math.max(0,sc-2)}$("#sc").textContent="🎈 "+sc;round();const f=document.createElement("div");f.className="fx";f.textContent=ok?(star?"🌟✨":"💖✨"):"💦";f.style.left=x+"px";f.style.top=y+"px";ar.appendChild(f)};ar.appendChild(b)});
+if(star){const s=document.createElement("div");s.textContent="⭐ 本回合 ×2";s.style.cssText="position:absolute;top:6px;right:10px;font-weight:800";ar.appendChild(s)}
+clearTimeout(window._r);window._r=setTimeout(()=>{if($("#arena"))round()},5600)}
+round();const iv=setInterval(()=>{t--;if(!$("#t")){clearInterval(iv);return}$("#t").textContent="⏱ "+t;if(t<=0){clearInterval(iv);clearTimeout(window._r);S.bonus+=sc;save();send({type:"game",game:"balloon",pts:sc});
+ app.innerHTML=`<h2 style="text-align:center">時間到!</h2><div class="card" style="text-align:center;font-size:1.3rem">加碼分 +${sc} 🎈</div><button class="pri" style="width:100%" onclick="home()">回地圖</button>`}},1000)}
+
+const GAMES={L1:["🎈","氣球爆爆樂","balloons","看中文,射中對的英文氣球"],L2:["🎣","撈魚大作戰","fish","聽發音,撈起對的魚"],L3:["👾","BOSS 單字擂台","boss","看中文,用英文單字打倒 BOSS"],L4:["🐾","蒐集寵物","pets","答對孵蛋,集滿寵物圖鑑"],L5:["🧩","句子拼圖","puzzle","把打亂的單字拼回完整句子"],L6:["🔍","校園尋寶","hunt","聽發音,找出寶藏藏在哪個地點"],MM1:["🃏","記憶翻牌","memory","翻牌配對英文和中文"]};
+function gameEnd(sc,g,ex=""){S.bonus+=sc;save();send({type:"game",game:g,pts:sc});app.innerHTML=`<h2 style="text-align:center">遊戲結束!</h2><div class="card" style="text-align:center;font-size:1.3rem">加碼分 +${sc}</div>${ex}<button class="pri" style="width:100%" onclick="home()">回地圖</button>`;say("Great job")}
+const fx=(el,x,y,t)=>{const f=document.createElement("div");f.className="fx";f.textContent=t;f.style.left=x+"px";f.style.top=y+"px";el.appendChild(f)};
+function fish(){const W=LESSONS[cur].w.filter(w=>w.en.length<12);let t=30,sc=0,tgt;
+app.innerHTML=`<div class="top"><span id="t">⏱ 30</span><span id="sc">🎣 0</span></div><div class="big" style="font-size:1.3rem">🔊 聽發音,撈起對的魚</div><div style="text-align:center;margin-bottom:8px"><button id="rp">🔊 再聽一次</button></div><div id="sea"></div><p class="tag" style="text-align:center">🌟 金色回合分數 ×2</p>`;
+const sea=$("#sea");$("#rp").onclick=()=>say(tgt.en);
+function round(){sea.innerHTML="";const set=sh(W).slice(0,4);tgt=set[0];say(tgt.en);const star=Math.random()<.25;
+sh(set).forEach((w,i)=>{const b=document.createElement("button");b.className="fish";b.style.top=(i*23+3)+"%";b.style.animationDelay=(i*.5)+"s";b.style.background=star?"#ffe27a":["#ffb3cf","#fff0a0","#a8ecd0","#b9dcff"][i];b.textContent="🐟 "+w.en;
+b.onclick=e=>{const r=sea.getBoundingClientRect(),ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{sc=Math.max(0,sc-2);beep(0)}$("#sc").textContent="🎣 "+sc;round();fx(sea,e.clientX-r.left,e.clientY-r.top,ok?"💖✨":"💦")};sea.appendChild(b)});
+clearTimeout(window._r);window._r=setTimeout(()=>{if($("#sea"))round()},7500)}
+round();const iv=setInterval(()=>{t--;if(!$("#t")){clearInterval(iv);return}$("#t").textContent="⏱ "+t;if(t<=0){clearInterval(iv);clearTimeout(window._r);gameEnd(sc,"fish")}},1000)}
+function boss(){const W=LESSONS[cur].w.filter(w=>w.en.length<12);let hp=6,hearts=3,sc=0,w,lock;
+function next(){lock=0;w=sh(W)[0];const o=sh([w,...sh(W.filter(x=>x!=w)).slice(0,2)]);
+app.innerHTML=`<div class="top"><span>${"❤️".repeat(hearts)}</span><span>🎯 ${sc}</span></div><div class="card" style="text-align:center"><div style="font-size:4.5rem" id="bs">👾</div><div class="bar"><i style="width:${hp/6*100}%;background:var(--coral)"></i></div><div class="big" style="font-size:1.7rem">${w.zh}</div><p class="tag">選出對的英文單字,攻擊 BOSS!</p></div><div class="opts" style="grid-template-columns:1fr">${o.map(x=>`<button>${x.en}</button>`).join("")}</div>`;
+document.querySelectorAll(".opts button").forEach((b,i)=>b.onclick=()=>{if(lock)return;lock=1;const ok=o[i]==w;beep(ok);say(w.en);b.classList.add(ok?"ok":"no");
+if(ok){hp--;sc+=15;$("#bs").textContent="💥";setTimeout(()=>hp?next():gameEnd(sc+30,"boss"),800)}else{hearts--;$("#bs").textContent="😈";setTimeout(()=>hearts?next():gameEnd(sc,"boss"),1300)}})}
+next()}
+function memory(){const W=sh(LESSONS[cur].w.filter(w=>w.en.length<14)).slice(0,8);let cs=sh(W.flatMap((w,i)=>[{p:i,t:w.en,e:1},{p:i,t:w.zh}])),open=[],done=0,miss=0,lock=0;
+function draw(){app.innerHTML=`<div class="top"><button onclick="home()" aria-label="離開">←</button><span>🃏 配對 ${done}/8</span><span>失誤 ${miss}</span></div><div class="mem">${cs.map((c,i)=>`<button class="${c.m?"ok":""}" ${c.m?"disabled":""} onclick="memP(${i})">${c.m||c.o?c.t:"❓"}</button>`).join("")}</div>`}
+window.memP=i=>{const c=cs[i];if(lock||c.o||c.m)return;c.o=1;if(c.e)say(c.t);open.push(i);draw();if(open.length<2)return;lock=1;const[a,b]=open;
+if(cs[a].p==cs[b].p){cs[a].m=cs[b].m=1;done++;beep(1);say(W[cs[a].p].en);open=[];lock=0;draw();if(done==8)setTimeout(()=>gameEnd(80+(miss<=6?30:0),"memory"),700)}
+else{miss++;beep(0);setTimeout(()=>{cs[a].o=cs[b].o=0;open=[];lock=0;draw()},900)}};draw()}
+
+const PETS=["🐶","🐱","🐰","🐹","🦊","🐼","🐨","🦄","🐧","🐥"];
+function pets(){const A=LESSONS[cur].w.filter(w=>w.en.length<14),W=sh(A).slice(0,6);let i=0,sc=0,lock;S.pets=S.pets||[];
+function nx(){if(i>=6)return gameEnd(sc,"pets",`<div class="card" style="text-align:center"><div>寵物圖鑑 ${S.pets.length}/10</div><div style="font-size:2rem">${PETS.map(p=>S.pets.includes(p)?p:"❔").join(" ")}</div></div>`);
+lock=0;const w=W[i],o=sh([w,...sh(A.filter(x=>x!=w)).slice(0,2)]);
+app.innerHTML=`<div class="top"><span>🥚 ${i+1}/6</span><span>🎯 ${sc}</span></div><div class="card" style="text-align:center"><div style="font-size:4rem" id="eg">🥚</div><div class="big" style="font-size:1.7rem">${w.zh}</div><p class="tag" id="ms">選出對的英文,孵出寵物!</p></div><div class="opts" style="grid-template-columns:1fr">${o.map(x=>`<button>${x.en}</button>`).join("")}</div>`;
+document.querySelectorAll(".opts button").forEach((b,k)=>b.onclick=()=>{if(lock)return;lock=1;const ok=o[k]==w;beep(ok);say(w.en);b.classList.add(ok?"ok":"no");i++;
+if(ok){sc+=8;const p=PETS[Math.floor(Math.random()*10)],nw=!S.pets.includes(p);if(nw){S.pets.push(p);sc+=10}$("#eg").textContent=p;$("#ms").textContent=nw?"🎉 新寵物加入圖鑑!+10":"已經有這隻了,再接再厲!"}else{$("#eg").textContent="💔";$("#ms").textContent="蛋沒孵出來,答案是 "+w.en}
+setTimeout(nx,1500)})}
+nx()}
+function puzzle(){const P=sh(LESSONS[cur].w.filter(w=>{const n=w.s.replace(/[\[\]]/g,"").split(" ").length;return n>=4&&n<=9&&!w.s.includes(":")})).slice(0,4);let k=0,sc=0,ws,ch,bt;
+function nx(){if(k>=4)return gameEnd(sc,"puzzle");ws=P[k].s.replace(/[\[\]]/g,"").split(" ");ch=sh(ws.map(t=>({t,u:0})));bt=[];draw()}
+function draw(){app.innerHTML=`<div class="top"><span>🧩 ${k+1}/4</span><span>🎯 ${sc}</span></div><p class="tag" style="text-align:center">照順序點單字,拼出完整句子</p><div class="card big" style="font-size:1.3rem;min-height:5em">${bt.join(" ")||"…"}</div><div class="tiles">${ch.map((c,i)=>`<button style="width:auto;padding:8px 12px;font-size:1.1rem" ${c.u?"disabled":""} onclick="pz(${i})">${c.t}</button>`).join("")}</div>`}
+window.pz=i=>{const c=ch[i];if(c.t!=ws[bt.length]){beep(0);return}beep(1);c.u=1;bt.push(c.t);draw();if(bt.length==ws.length){sc+=15;say(ws.join(" "));k++;setTimeout(nx,1800)}};nx()}
+const SPOT=[["gate","🚪"],["library","📚"],["playground","🎠"],["garden","🌷"],["building","🏢"],["restroom","🚻"],["basket","🧺"],["sandwich","🥪"],["gym","🏋️"]];
+function hunt(){const g=sh(SPOT);let r=0,sc=0,tg,lock,st;
+function nx(){if(r>=8)return gameEnd(sc,"hunt");lock=0;tg=g[Math.floor(Math.random()*9)];st=Math.random()<.25;say("Find the "+tg[0]);
+app.innerHTML=`<div class="top"><span>💎 ${r}/8</span><span>🎯 ${sc}</span></div><div class="big" style="font-size:1.2rem">🔊 聽發音,找到寶藏的地點!${st?" 🌟×2":""}</div><div style="text-align:center"><button id="rp">🔊 再聽一次</button></div><div class="mem" style="grid-template-columns:repeat(3,1fr)">${g.map((x,i)=>`<button style="font-size:2.4rem;min-height:92px" onclick="hp(${i})">${x[1]}</button>`).join("")}</div>`;$("#rp").onclick=()=>say("Find the "+tg[0])}
+window.hp=i=>{if(lock)return;lock=1;const ok=g[i]==tg;beep(ok);const b=document.querySelectorAll(".mem button")[i];b.innerHTML=(ok?"💎":g[i][1])+`<div class="tag">${g[i][0]}</div>`;b.classList.add(ok?"ok":"no");if(ok)sc+=st?20:10;r++;say(g[i][0]);setTimeout(nx,1400)};nx()}
+const CARS=[["🚗","紅色小車","#ff7a9c","sedan"],["🚕","黃色計程車","#ffd23f","taxi"],["🏎️","極速賽車","#4fc3f7","sport"],["🚙","越野車","#7bd88f","suv"],["🛻","小貨卡","#ffa56b","truck"]];
+let RC={car:0,n:10,all:0};
+function raceMenu(){const b=(on,t,c)=>`<button class="${on?"pri":""}" style="padding:10px" onclick="${c};raceMenu()">${t}</button>`,row=h=>`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${h}</div>`;
+app.innerHTML=`<div class="top"><button onclick="home()" aria-label="返回">←</button><span>🏎️ 單字賽車</span><span></span></div><div class="card"><p class="tag" style="margin:0">看上方題目,開向下方正確的路牌。選錯車子會受損,撞 3 次就爆炸!</p></div>
+<div class="card"><b>選車</b>${row(CARS.map((c,i)=>b(RC.car==i,`<span style="font-size:1.8rem">${c[0]}</span><div class="tag">${c[1]}</div>`,`RC.car=${i}`)).join(""))}</div>
+<div class="card"><b>難度</b>${row([[5,"🌱 輕鬆 5 關"],[10,"🔥 挑戰 10 關"],[20,"🚀 地獄 20 關"]].map(d=>b(RC.n==d[0],d[1],`RC.n=${d[0]}`)).join(""))}</div>
+<div class="card"><b>單字範圍</b>${row(b(!RC.all,"目前這一課","RC.all=0")+b(RC.all,"全部課程","RC.all=1"))}</div>
+<button class="pri" style="width:100%" onclick="raceGo()">🚦 出發!</button>`}
+function raceGo(){
+const pool=(RC.all?Object.values(LESSONS).flatMap(d=>d.mm?[]:d.w):LESSONS[cur].w).filter(w=>w.en.length<16);let q=sh(pool);while(q.length<RC.n)q=q.concat(sh(pool));q=q.slice(0,RC.n);
+const TL={5:40,10:70,20:130}[RC.n],W=360,H=420,HZ=120,car=CARS[RC.car],cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+let i=0,dmg=0,sc=0,combo=0,okn=0,t=TL,ph="play",rt=0,z=0,v=.22,cx=0,dist=0,tg,o,tx,toEn,star=0,rlane=1,rok=0,gas=0,brk=0,wS=0,kl=0,kr=0,last=performance.now(),shake=0;
+app.innerHTML=`<div class="top"><button onclick="raceMenu()" aria-label="離開">←</button><span id="pg"></span><span id="tm"></span><span id="hp"></span></div>
+<div class="big" id="pm" style="font-size:1.7rem;margin:8px 0;background:#fff3a8;color:#4a2c5a;border:3px solid #5b3a6b;border-radius:20px 14px 22px 12px;padding:6px"></div>
+<canvas id="cv" width="${W}" height="${H}" style="width:100%;max-width:460px;display:block;margin:0 auto;border:3px solid #5b3a6b;border-radius:22px;box-shadow:4px 5px 0 #5b3a6b"></canvas>
+<div class="fb" id="fb"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<div style="display:flex;align-items:center;gap:4px"><button class="ctl" id="bl" style="padding:8px">◀</button><div id="wh" class="ctl" style="width:124px;height:124px"><svg viewBox="0 0 124 124" width="124" height="124" id="ws"><circle cx="62" cy="62" r="52" fill="#fff8" stroke="#5b3a6b" stroke-width="12"/><path d="M62 62L62 10M62 62L14 84M62 62L110 84" stroke="#5b3a6b" stroke-width="9" stroke-linecap="round"/><circle cx="62" cy="62" r="13" fill="#ffc933" stroke="#5b3a6b" stroke-width="5"/></svg></div><button class="ctl" id="br" style="padding:8px">▶</button></div>
+<div style="display:flex;flex-direction:column;gap:8px"><button class="ctl pri" id="gas" style="padding:14px 18px;font-size:1.1rem">🟢 油門</button><button class="ctl" id="brk" style="padding:12px 18px">🛑 煞車</button></div></div>
+<p class="tag" style="text-align:center">拖曳方向盤或按 ◀▶,電腦可用方向鍵 ←→ 轉彎、↑ 油門、↓ 煞車。車子會一直往前開!</p>`;
+const cv=$("#cv"),c=cv.getContext("2d"),hold=(id,on,off)=>{const e=$(id);e.onpointerdown=ev=>{ev.preventDefault();on()};["onpointerup","onpointerleave","onpointercancel"].forEach(k=>e[k]=off)};
+hold("#gas",()=>gas=1,()=>gas=0);hold("#brk",()=>brk=1,()=>brk=0);hold("#bl",()=>kl=1,()=>kl=0);hold("#br",()=>kr=1,()=>kr=0);
+const wh=$("#wh");let dr=0;wh.onpointerdown=e=>{dr=1;wh.setPointerCapture(e.pointerId);mv(e)};const mv=e=>{if(!dr)return;const r=wh.getBoundingClientRect();wS=cl((e.clientX-r.left-r.width/2)/(r.width*.4),-1,1)};wh.onpointermove=mv;wh.onpointerup=wh.onpointercancel=()=>{dr=0;wS=0};
+document.removeEventListener("keydown",window._rk);document.removeEventListener("keyup",window._ru);
+const kk=(e,d)=>{const k=e.key;if(k=="ArrowLeft")kl=d;else if(k=="ArrowRight")kr=d;else if(k=="ArrowUp")gas=d;else if(k=="ArrowDown")brk=d;else return;e.preventDefault()};
+window._rk=e=>kk(e,1);window._ru=e=>kk(e,0);document.addEventListener("keydown",window._rk);document.addEventListener("keyup",window._ru);
+const clean=()=>{document.removeEventListener("keydown",window._rk);document.removeEventListener("keyup",window._ru)};
+const hud=()=>{$("#pg").textContent=`🏁 ${Math.min(i+1,RC.n)}/${RC.n}`;$("#hp").textContent="💚".repeat(3-dmg)+"💔".repeat(dmg)};
+function fin(k){ph="end";clean();const st=k==1?3-dmg:0,tot=sc+st*15;
+gameEnd(tot,"race"+RC.n,`<div class="card" style="text-align:center"><div style="font-size:3rem">${k==1?"🏁":k==2?"⏰":"💥"}</div><b>${k==1?"抵達終點!":k==2?"時間到!":"車子爆炸了…"}</b><div class="stars">${k==1?"⭐".repeat(st):"☆☆☆"}</div><div>答對 ${okn}/${RC.n} 題${k==1?`,星星獎勵 +${st*15}`:",答錯的字已放進錯題殭屍谷"}</div></div>`)}
+function newQ(){tg=q[i];toEn=Math.random()<.5;star=Math.random()<.2;o=sh([tg,...sh(pool.filter(x=>x!=tg&&(toEn?x.en!=tg.en:x.zh!=tg.zh))).slice(0,2)]);tx=o.map(x=>toEn?x.en:x.zh);z=0;ph="play";
+$("#pm").textContent=(star?"🌟 ":"")+(toEn?tg.zh:tg.en);$("#fb").textContent="";if(!toEn)say(tg.en);hud()}
+function resolve(){const l=cx<-.28?0:cx>.28?2:1,ok=o[l]==tg;rlane=l;rok=ok;rt=1.6;ph="res";beep(ok);const fb=$("#fb");
+if(ok){sc+=(10+(combo>=3?5:0))*(star?2:1);combo++;okn++;fb.textContent="🎉 太棒了!"+(star?" 🌟分數翻倍":"")}
+else{dmg++;combo=0;S.wrong[tg.en]=2;save();shake=.5;fb.innerHTML=`💥 撞到了!正確是:<b>${tg.en}</b> ${tg.zh}`;if(dmg>=3){ph="boom";rt=1.8}}
+say(tg.en);hud()}
+function upd(dt){dist+=v*dt;if(ph=="play"){t-=dt;if(t<=0)return fin(2);
+if(gas)v+=.4*dt;else if(brk)v-=.8*dt;else v+=(.22-v)*.8*dt;v=cl(v,.1,.6);
+cx=cl(cx+cl(wS+kr-kl,-1,1)*1.9*dt,-1.2,1.2);z+=v*dt;if(z>=1){z=1;resolve()}}
+else{v+=(.1-v)*3*dt;rt-=dt;shake=Math.max(0,shake-dt);if(rt<=0){if(ph=="boom")return fin(0);i++;if(i>=RC.n)return fin(1);newQ()}}
+$("#tm").textContent="⏱ "+Math.ceil(t);const w=$("#ws");if(w)w.style.transform=`rotate(${cl(wS+kr-kl,-1,1)*80}deg)`}
+const yOf=p=>HZ+(H-HZ)*Math.pow(p,1.7),hw=y=>28+162*(y-HZ)/(H-HZ),rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)};
+function sign(l,p,col,txt){const y=yOf(p),tt=(y-HZ)/(H-HZ),s=.12+.88*tt,x=W/2+(l-1)*.55*hw(y),bw=100*s,bh=64*s,by=y-70*s;
+c.strokeStyle="#5b3a6b";c.lineWidth=Math.max(1,4*s);c.beginPath();c.moveTo(x,y);c.lineTo(x,by+bh/2);c.stroke();c.fillStyle=col;rr(x-bw/2,by-bh/2,bw,bh,12*s);c.fill();c.stroke();
+let fs=Math.max(8,22*s);c.font=`bold ${fs}px "Chalkboard SE","Comic Sans MS",sans-serif`;while(c.measureText(txt).width>bw-8*s&&fs>7){fs-=1;c.font=`bold ${fs}px "Chalkboard SE","Comic Sans MS",sans-serif`}
+c.fillStyle="#4a2c5a";c.textAlign="center";c.textBaseline="middle";c.fillText(txt,x,by)}
+function drawCar(x,y){const w=130,col=car[2],ty=car[3];c.save();c.translate(x+(shake?Math.sin(shake*90)*6:0),y);
+c.fillStyle="#0003";c.beginPath();c.ellipse(0,2,w*.6,10,0,0,7);c.fill();c.fillStyle="#2b2b3a";rr(-w/2-6,-44,18,44,5);c.fill();rr(w/2-12,-44,18,44,5);c.fill();
+const bh=ty=="truck"?70:ty=="suv"?64:ty=="sport"?44:54;c.fillStyle=col;rr(-w/2,-bh-8,w,bh,14);c.fill();
+if(ty=="truck"){c.fillStyle="#fff7";rr(-w*.42,-bh-8-24,w*.84,30,6);c.fill()}else{c.fillStyle=col;rr(-w*.36,-bh-8-38,w*.72,46,14);c.fill();c.fillStyle="#0002";rr(-w*.36,-bh-8-38,w*.72,46,14);c.fill();c.fillStyle="#d4eeff";rr(-w*.3,-bh-8-32,w*.6,30,9);c.fill()}
+if(ty=="taxi"){c.fillStyle="#fff";rr(-20,-bh-8-52,40,14,4);c.fill();c.fillStyle="#333";c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("TAXI",0,-bh-8-45)}
+if(ty=="sport"){c.fillStyle="#333";rr(-w/2+4,-bh-8-8,w-8,8,3);c.fill()}
+if(ty=="suv"){c.strokeStyle="#333";c.lineWidth=4;c.beginPath();c.moveTo(-w*.3,-bh-8-42);c.lineTo(w*.3,-bh-8-42);c.stroke()}
+c.fillStyle="#ff3b3b";rr(-w/2+8,-30,26,14,5);c.fill();rr(w/2-34,-30,26,14,5);c.fill();c.fillStyle="#fff";rr(-17,-24,34,14,3);c.fill();
+c.textAlign="center";c.textBaseline="middle";if(dmg>=1){c.fillStyle="#7778";[[-20,-bh-26,16],[8,-bh-44,20],[-4,-bh-66,24]].forEach(a=>{c.beginPath();c.arc(a[0],a[1],a[2],0,7);c.fill()})}
+if(dmg>=2){c.font="46px serif";c.fillText("🔥",-24,-bh-12);c.fillText("🔥",26,-bh-20)}if(ph=="boom"){c.font="150px serif";c.fillText("💥",0,-50)}c.restore()}
+function draw(){let g=c.createLinearGradient(0,0,0,HZ);g.addColorStop(0,"#ffd3ea");g.addColorStop(1,"#c2f0ff");c.fillStyle=g;c.fillRect(0,0,W,HZ);c.fillStyle="#b7ecb0";c.fillRect(0,HZ,W,H-HZ);
+c.fillStyle="#a79bd1";c.beginPath();c.moveTo(W/2-28,HZ);c.lineTo(W/2+28,HZ);c.lineTo(W/2+190,H);c.lineTo(W/2-190,H);c.fill();
+const off=(dist*2)%1;c.strokeStyle="#fff";[-1,1].forEach(sd=>{c.lineWidth=5;c.beginPath();c.moveTo(W/2+sd*28,HZ);c.lineTo(W/2+sd*190,H);c.stroke()});
+for(let j=0;j<10;j++){const p0=(j+off)/10,p1=p0+.045;if(p1>1)continue;const y0=yOf(p0),y1=yOf(p1);[-1,1].forEach(sd=>{c.lineWidth=1+5*(y0-HZ)/(H-HZ);c.beginPath();c.moveTo(W/2+sd*.275*hw(y0),y0);c.lineTo(W/2+sd*.275*hw(y1),y1);c.stroke()})}
+c.textAlign="center";c.textBaseline="bottom";for(let j=0;j<6;j++){const p=(j+off)/6,y=yOf(p),s=(y-HZ)/(H-HZ);c.font=`${Math.max(6,60*s)}px serif`;[-1,1].forEach(sd=>c.fillText((j%2)?"🌳":"🌷",W/2+sd*(hw(y)+34*s+10),y))}
+const cols=["#ff8fb8","#ffe27a","#8cc8ff"];for(let l=0;l<3;l++){let col=cols[l];if(ph!="play"){if(o[l]==tg)col="#8fe3c1";else if(l==rlane)col="#ff9a9a"}sign(l,z,col,tx[l])}
+drawCar(W/2+cx*.55*190,408)}
+function tick(now){if(!$("#cv")||ph=="end"){clean();return}const dt=Math.min(.05,(now-last)/1000);last=now;upd(dt);if(ph!="end"){draw();requestAnimationFrame(tick)}}
+newQ();requestAnimationFrame(tick)}
+
+/* ===== 排行榜 ===== */
+function board(){const me=S.p.nick,tot=S.pts+S.bonus;let b=S.board.filter(x=>x.n!=me);b.push({n:me,p:tot});
+if(!S.demo){["小星星","魚丸大王","Mia","阿宏"].forEach((n,i)=>b.push({n,p:60+i*70}));S.demo=1}
+S.board=b;save();b.sort((x,y)=>y.p-x.p);const r=b.findIndex(x=>x.n==me)+1;
+const row=(x,i)=>`<tr class="${x.n==me?"me":""}"><td>${i+1}</td><td>${x.n}${x.n==me?" 👈 你在這裡":""}</td><td align="right">${x.p}</td></tr>`;
+let rows=b.slice(0,10).map(row).join("");if(r>10)rows+=`<tr><td colspan="3" align="center">⋮</td></tr>`+row(b[r-1],r-1);
+const nx=r>1?b[r-2]:null,medal=r==1?"🥇":r==2?"🥈":r==3?"🥉":"🎯";
+app.innerHTML=`<h2>🏆 排行榜</h2><div class="card" style="text-align:center;background:var(--sun);color:#12355b"><div style="font-size:3rem">${medal}</div><div style="font-size:3.4rem;font-weight:900;line-height:1">第 ${r} 名</div><div>共 ${b.length} 位玩家,你有 ${tot} 分</div><div style="margin-top:6px;font-weight:700">${nx?`再 ${nx.p-tot+1} 分就能超過 ${nx.n}!`:"你是第一名!守住王座 👑"}</div></div><div class="card"><table class="rank">${rows}</table><p class="tag">目前是本機示範資料;接上 Google Sheet 後會顯示全班真實名次。</p></div><button onclick="home()" style="width:100%">回地圖</button>`}
+S.p?(S.p.pin?home():login()):login();
+</script></body></html>
